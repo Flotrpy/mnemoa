@@ -48,5 +48,6 @@ and `cargo test --workspace`.
 - [x] 39. feat(notebooks): Colab notebook to build, run corpus study and chart benchmarks
 - [x] 40. docs: architecture, api and rules docs; CONTRIBUTING; action.yml
 - [x] 41. docs: README in mnemo format with real numbers and TBDs
+- [x] 42. feat(cli): markdown report format, shell completions, pre-commit hooks and Action job summary (v0.2.0)
 
 If an item splits, renumber this list and keep going.

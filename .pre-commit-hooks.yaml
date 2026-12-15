@@ -1,0 +1,16 @@
+# Local hooks for https://pre-commit.com. mnemoa must already be on PATH
+# (see "Install" in the README), so these use `language: system`.
+- id: mnemoa-scan
+  name: mnemoa scan
+  description: Lint agent instruction files (AGENTS.md, CLAUDE.md, Cursor, Copilot, Kiro, Cline, Gemini).
+  entry: mnemoa scan . --no-history --color never
+  language: system
+  pass_filenames: false
+  files: '(^|/)(AGENTS|CLAUDE|GEMINI)\.md$|(^|/)\.cursorrules$|(^|/)\.cursor/rules/|(^|/)\.github/(copilot-instructions\.md|instructions/)|(^|/)\.kiro/|(^|/)\.clinerules'
+- id: mnemoa-drift
+  name: mnemoa drift
+  description: Check docs and plans against the code (paths, symbols, commands, tasks).
+  entry: mnemoa drift .
+  language: system
+  pass_filenames: false
+  files: '\.(md|mdc)$|(^|/)(Makefile|justfile|package\.json|Cargo\.toml|pyproject\.toml)$'
