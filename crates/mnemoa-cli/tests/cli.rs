@@ -340,3 +340,51 @@ fn init_creates_scaffold_and_never_overwrites() {
     );
     assert!(dir.path().join(".github/workflows/mnemoa.yml").is_file());
 }
+
+#[test]
+fn markdown_format_renders_a_table() {
+    let dir = repo(&[("AGENTS.md", "Read [x](missing.md) before release.\n")]);
+    mnemoa()
+        .args(["scan", "--no-history", "--format", "markdown"])
+        .arg(dir.path())
+        .assert()
+        .code(1)
+        .stdout(predicate::str::contains("## mnemoa scan"))
+        .stdout(predicate::str::contains(
+            "| Severity | Rule | Location | Finding |",
+        ))
+        .stdout(predicate::str::contains("MNA007"));
+}
+
+#[test]
+fn markdown_format_works_for_budget_and_drift() {
+    let dir = repo(&[
+        ("AGENTS.md", "Run `make test` before every commit.\n"),
+        ("Makefile", "test:\n\ttrue\n"),
+    ]);
+    mnemoa()
+        .args(["budget", "--format", "markdown"])
+        .arg(dir.path())
+        .assert()
+        .success()
+        .stdout(predicate::str::contains(
+            "| Target | Tokens | Lines | Bytes |",
+        ));
+    mnemoa()
+        .args(["drift", "--format", "markdown"])
+        .arg(dir.path())
+        .assert()
+        .stdout(predicate::str::contains("## mnemoa drift"));
+}
+
+#[test]
+fn completions_print_a_script_for_each_shell() {
+    for shell in ["bash", "zsh", "fish", "powershell"] {
+        mnemoa()
+            .args(["completions", shell])
+            .assert()
+            .success()
+            .stdout(predicate::str::contains("mnemoa"));
+    }
+    mnemoa().args(["completions", "nushell"]).assert().failure();
+}

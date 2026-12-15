@@ -224,7 +224,7 @@ cargo install --path crates/mnemoa-cli
 ```
 
 ```bash
-mnemoa scan [PATH] [--format pretty|json|sarif|github] [--strict] [--rules MNA006,MNA007]
+mnemoa scan [PATH] [--format pretty|json|sarif|github|markdown] [--strict] [--rules MNA006,MNA007]
                    [--baseline FILE] [--write-baseline] [--no-history]   # lint agent context; exit 1 on errors
 mnemoa budget [PATH] [--check]                    # always-loaded tokens per agent, on-demand files, Codex cap
 mnemoa drift [PATH] [--base origin/main] [--strict]   # paths, symbols, commands, Spec Kit/Kiro tasks, memory bank
@@ -233,12 +233,25 @@ mnemoa retire [PATH] [--apply]                    # remove rules whose retire-wh
 mnemoa forget [PATH] [--apply --yes]              # one prune plan with before/after tokens
 mnemoa init [PATH] [--ci]                         # minimal AGENTS.md, CLAUDE.md, .mnemoa.toml; never overwrites
 mnemoa rules | mnemoa explain MNA006              # rule list and explanations
+mnemoa completions bash|zsh|fish|powershell|elvish  # print a shell completion script
 mnemoa --server http://localhost:8080 scan repo   # run against mnemoa-api (paths relative to MNEMOA_ROOT)
 
 # global: --targets claude-code,codex,cursor,copilot,kiro,cline,gemini  --config FILE  --color auto|always|never
 ```
 
-In GitHub Actions: `uses: Flotrpy/mnemoa@v0.1.1` (see [`action.yml`](action.yml)) runs scan and diff-aware drift with annotations.
+In GitHub Actions: `uses: Flotrpy/mnemoa@v0.1.1` (see [`action.yml`](action.yml)) runs scan and diff-aware drift with annotations. From the next release the Action also writes a Markdown report to the job summary (`summary: "false"` turns that off).
+
+To run it before every commit, add a local hook to `.pre-commit-config.yaml`. mnemoa must already be on your `PATH`:
+
+```yaml
+repos:
+  - repo: https://github.com/Flotrpy/mnemoa
+    rev: main
+    hooks:
+      - id: mnemoa-scan
+```
+
+Shell completions: `mnemoa completions zsh > ~/.zfunc/_mnemoa` (also bash, fish, powershell, elvish).
 
 ---
 

@@ -5,7 +5,8 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use anyhow::{Context as _, Result, bail};
-use clap::{Args, Parser, Subcommand, ValueEnum};
+use clap::{Args, CommandFactory, Parser, Subcommand, ValueEnum};
+use clap_complete::Shell;
 use mnemoa_core::config::Config;
 use mnemoa_core::report::{self, Format};
 use mnemoa_core::rules;
@@ -80,6 +81,11 @@ enum Command {
         /// Rule ID, for example MNA006.
         id: String,
     },
+    /// Print a shell completion script (bash, zsh, fish, elvish or powershell).
+    Completions {
+        /// Shell to generate completions for.
+        shell: Shell,
+    },
 }
 
 #[derive(Args, Debug)]
@@ -115,7 +121,7 @@ struct DriftArgs {
     /// Base revision: references to files or symbols removed or renamed since it fail.
     #[arg(long)]
     base: Option<String>,
-    /// Output format: pretty, json or github.
+    /// Output format: pretty, json, sarif, github or markdown.
     #[arg(long, short, default_value = "pretty")]
     format: String,
     /// Fail on warnings as well as errors.
@@ -553,6 +559,12 @@ fn cmd_rules(format: &str) -> Result<i32> {
     Ok(0)
 }
 
+fn cmd_completions(shell: Shell) -> Result<i32> {
+    let mut cmd = Cli::command();
+    clap_complete::generate(shell, &mut cmd, "mnemoa", &mut std::io::stdout());
+    Ok(0)
+}
+
 fn cmd_explain(id: &str) -> Result<i32> {
     let Some(r) = rules::info(id) else {
         bail!("unknown rule `{id}`; run `mnemoa rules` for the list");
@@ -577,7 +589,10 @@ fn cmd_explain(id: &str) -> Result<i32> {
 }
 
 fn run(cli: Cli) -> Result<i32> {
-    if let Some(url) = &cli.global.server {
+    if let (Some(url), false) = (
+        &cli.global.server,
+        matches!(cli.command, Command::Completions { .. }),
+    ) {
         return remote::run(url, &cli);
     }
     match &cli.command {
@@ -590,6 +605,7 @@ fn run(cli: Cli) -> Result<i32> {
         Command::Init { path, ci } => cmd_init(path, *ci),
         Command::Rules { format } => cmd_rules(format),
         Command::Explain { id } => cmd_explain(id),
+        Command::Completions { shell } => cmd_completions(*shell),
     }
 }
 

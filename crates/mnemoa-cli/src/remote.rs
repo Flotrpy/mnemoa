@@ -118,7 +118,7 @@ pub fn run(url: &str, cli: &Cli) -> Result<i32> {
             print(&(serde_json::to_string_pretty(&get(url, &format!("rules/{id}"))?)? + "\n"))?;
             Ok(0)
         }
-        Command::Retire(_) | Command::Init { .. } => {
+        Command::Retire(_) | Command::Init { .. } | Command::Completions { .. } => {
             bail!("this command runs locally only; drop --server")
         }
     }

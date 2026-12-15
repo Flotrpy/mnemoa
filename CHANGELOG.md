@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.2.0 — 2026-12-15
+
+Tooling around the scanner. The rules are unchanged, so the precision numbers in the README still apply.
+
+### Added
+
+- **`--format markdown`** for `scan`, `drift` and `budget`: a summary line and a table, ready for `$GITHUB_STEP_SUMMARY` or a pull-request comment.
+- **`mnemoa completions <shell>`** prints a completion script for bash, zsh, fish, elvish or PowerShell.
+- **Pre-commit hooks** (`.pre-commit-hooks.yaml`): `mnemoa-scan` and `mnemoa-drift`. They use `language: system`, so mnemoa must be on `PATH`.
+- **GitHub Action `summary` input** (default `true`): writes the Markdown scan and budget report to the job summary, also when the scan fails.
+
+### Not changed
+
+- Still no Windows build, and still not published to crates.io, PyPI or a container registry.
+
 ## v0.1.1 — 2026-10-23
 
 Precision fixes for the three rules with the most false positives in v0.1.0. Install as for v0.1.0: download the archive for your platform below, check it with its `.sha256` file, and put `mnemoa` on your `PATH`.
